@@ -1,276 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JARVIS PRIME - 15-Dept 3D AI Corp</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #050510; color: #fff; overflow: hidden; user-select: none; }
-    #canvas-container { position: fixed; inset: 0; z-index: 1; }
-    #top-hud {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(10, 15, 35, 0.8); backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 16px; padding: 10px 16px;
-    }
-    .logo { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #00f0ff, #ff00ea, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .status-pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(0,255,136,0.15); border: 1px solid #00ff88; color: #00ff88; }
-    #controls {
-      position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 10;
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    }
-    button {
-      background: rgba(15, 25, 60, 0.9); color: #fff; border: 1px solid #00f0ff;
-      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    button.active { background: linear-gradient(45deg, #00f0ff, #7000ff); border-color: #fff; }
-    button.gold { border-color: #ffd700; color: #ffd700; }
-    button.pink { border-color: #ff007f; color: #ff80bf; }
-    #panel {
-      position: fixed; top: 70px; right: 12px; width: 340px; max-width: 92vw; max-height: 75vh;
-      background: rgba(8, 12, 28, 0.94); border: 1px solid #ff00ea; border-radius: 16px; padding: 14px; z-index: 20;
-      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
-    }
-    .hidden { display: none !important; }
-    input {
-      width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(0,240,255,0.4);
-      border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 13px;
-    }
-    #chat-log { height: 150px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 10px; padding: 8px; font-size: 12px; line-height: 1.5; }
-    .msg-ai { color: #00f0ff; margin-bottom: 6px; }
-    .msg-user { color: #ffd700; margin-bottom: 6px; }
-    .msg-sys { color: #00ff88; font-style: italic; margin-bottom: 6px; }
-    #cam-box {
-      position: fixed; top: 70px; left: 12px; width: 130px; height: 98px;
-      border-radius: 12px; overflow: hidden; border: 2px solid #00ff88; z-index: 15; background: #000;
-    }
-    #webcam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    #gesture-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); font-size: 10px; text-align: center; color: #00ff88; padding: 2px; }
-  </style>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
-  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>JARVIS PRIME v2.0 - 15-Dept 3D AI Corp</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+body { background: #04040d; color: #fff; overflow: hidden; user-select: none; }
+#canvas-container { position: fixed; inset: 0; z-index: 1; }
+#top-hud {
+position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+display: flex; justify-content: space-between; align-items: center;
+background: rgba(10, 15, 38, 0.85); backdrop-filter: blur(12px);
+border: 1px solid rgba(0, 240, 255, 0.5); border-radius: 16px; padding: 10px 16px;
+box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+}
+.logo { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #00f0ff, #ff00ea, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.status-pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(0,255,136,0.15); border: 1px solid #00ff88; color: #00ff88; }
+#controls {
+position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 10;
+display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+}
+button {
+background: rgba(15, 25, 65, 0.92); color: #fff; border: 1px solid #00f0ff;
+padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+button.active { background: linear-gradient(45deg, #00f0ff, #7000ff); border-color: #fff; }
+button.gold { border-color: #ffd700; color: #ffd700; }
+button.pink { border-color: #ff007f; color: #ff80bf; }
+#panel {
+position: fixed; top: 70px; right: 12px; width: 350px; max-width: 92vw; max-height: 75vh;
+background: rgba(8, 12, 30, 0.95); border: 1px solid #ff00ea; border-radius: 16px; padding: 14px; z-index: 20;
+display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+box-shadow: 0 0 30px rgba(255, 0, 234, 0.35);
+}
+.hidden { display: none !important; }
+input {
+width: 100%; background: rgba(255,255,255,0.09); border: 1px solid rgba(0,240,255,0.4);
+border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 13px;
+}
+#chat-log { height: 150px; overflow-y: auto; background: rgba(0,0,0,0.55); border-radius: 10px; padding: 8px; font-size: 12px; line-height: 1.5; }
+.msg-ai { color: #00f0ff; margin-bottom: 6px; }
+.msg-user { color: #ffd700; margin-bottom: 6px; }
+.msg-sys { color: #00ff88; font-style: italic; margin-bottom: 6px; }
+#cam-box {
+position: fixed; top: 70px; left: 12px; width: 130px; height: 98px;
+border-radius: 12px; overflow: hidden; border: 2px solid #00ff88; z-index: 15; background: #000;
+}
+#webcam { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#gesture-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); font-size: 10px; text-align: center; color: #00ff88; padding: 2px; }
+</style>
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 </head>
 <body>
-  <div id="top-hud">
-    <div class="logo">⚡ JARVIS PRIME</div>
-    <div class="status-pill" id="sys-status">15 Depts Online</div>
-  </div>
-  <div id="cam-box" class="hidden">
-    <video id="webcam" autoplay playsinline></video>
-    <div id="gesture-label">Hand Tracking...</div>
-  </div>
-  <div id="canvas-container"></div>
-  <div id="panel" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong style="color:#00f0ff;">🧠 AI CEO & Auto-Coder</strong>
-      <button onclick="togglePanel()" style="padding:2px 8px;">✕</button>
-    </div>
-    <details open>
-      <summary style="font-size:12px; color:#ffd700; cursor:pointer;">🔑 Keys & Vault Setup</summary>
-      <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-        <input type="password" id="gemini-key" placeholder="Paste Gemini API Key" />
-        <input type="password" id="gh-token" placeholder="Paste GitHub Token (ghp_...)" />
-        <input type="text" id="gh-repo" placeholder="devanshsinghal1000-creator/jarvis-prime" />
-        <button class="gold" onclick="saveKeys()">💾 Save Keys</button>
-      </div>
-    </details>
-    <div id="chat-log"><div class="msg-ai"><b>AI CEO:</b> Welcome Chairman! All 15 departments & Eternal Memory Vault are online.</div></div>
-    <div style="display:flex; gap:6px;">
-      <input type="text" id="cmd-input" placeholder="Give order to AI CEO..." onkeypress="if(event.key==='Enter') sendCommand()" />
-      <button onclick="sendCommand()">Send</button>
-    </div>
-    <button class="pink" onclick="syncGitHub()">🛠️ Sync Eternal Memory to GitHub</button>
-  </div>
-  <div id="controls">
-    <button class="gold" id="btn-meeting" onclick="toggleMeeting()">🤝 Board Meeting</button>
-    <button id="btn-gesture" onclick="toggleCamera()">🖐️ Hand Gesture</button>
-    <button id="btn-voice" onclick="startVoice()">🎙️ Voice Order</button>
-    <button class="pink" onclick="togglePanel()">🧠 CEO & Keys</button>
-  </div>
-  <script>
-  const depts = [
-    { name: "AI CEO", color: 0xffd700 }, { name: "10 Analysts", color: 0x00f0ff },
-    { name: "Video Studio", color: 0x9d00ff }, { name: "Anti-Cliché", color: 0xff007f },
-    { name: "Competitor Spy", color: 0x00bfff }, { name: "Omni-Social", color: 0x38bdf8 },
-    { name: "Human Reply", color: 0x00ff88 }, { name: "App Factory", color: 0xff8c00 },
-    { name: "Policy Guard", color: 0xff2a2a }, { name: "AI CA Finance", color: 0xfacc15 },
-    { name: "AI Legal", color: 0x6366f1 }, { name: "Growth Radar", color: 0x14b8a6 },
-    { name: "AI HR", color: 0xe879f9 }, { name: "Auto-Coder", color: 0x22c55e },
-    { name: "Memory Vault", color: 0xc084fc }
-  ];
-  let memoryLog = JSON.parse(localStorage.getItem('jarvis_mem') || '["15 Departments Active"]');
-  let isMeeting = false, targetRotY = 0, isDragging = false, prevX = 0, camActive = false;
+<div id="top-hud">
+<div class="logo">⚡ JARVIS PRIME v2.0</div>
+<div class="status-pill" id="sys-status">15 Depts • Neural Sync</div>
+</div>
+<div id="cam-box" class="hidden">
+<video id="webcam" autoplay playsinline></video>
+<div id="gesture-label">Hand Tracking...</div>
+</div>
+<div id="canvas-container"></div>
+<div id="panel" class="hidden">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<strong style="color:#00f0ff;">🧠 AI CEO & Auto-Coder</strong>
+<button onclick="togglePanel()" style="padding:2px 8px;">✕</button>
+</div>
+<details open>
+<summary style="font-size:12px; color:#ffd700; cursor:pointer;">🔑 Keys & GitHub Vault Setup</summary>
+<div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+<input type="password" id="gemini-key" placeholder="Paste Gemini API Key" />
+<input type="password" id="gh-token" placeholder="Paste GitHub Token (ghp_...)" />
+<input type="text" id="gh-repo" placeholder="devanshsinghal1000-creator/Jarvis-prime" />
+<button class="gold" onclick="saveKeys()">💾 Save Keys Securely</button>
+</div>
+</details>
+<div id="chat-log"><div class="msg-ai"><b>AI CEO:</b> Welcome Chairman Devansh! All 15 departments, Floating Labels & Eternal Memory Vault are ready.</div></div>
+<div style="display:flex; gap:6px;">
+<input type="text" id="cmd-input" placeholder="Order AI CEO or Auto-Coder..." onkeypress="if(event.key==='Enter') sendCommand()" />
+<button onclick="sendCommand()">Send</button>
+</div>
+<button class="pink" onclick="syncGitHub()">🛠️ Dept 15: Sync Memory to GitHub</button>
+</div>
+<div id="controls">
+<button class="gold" id="btn-meeting" onclick="toggleMeeting()">🤝 Board Meeting</button>
+<button id="btn-gesture" onclick="toggleCamera()">🖐️ Hand Gesture</button>
+<button id="btn-voice" onclick="startVoice()">🎙️ Voice Order</button>
+<button class="pink" onclick="togglePanel()">🧠 CEO & Keys</button>
+</div>
+<script>
+const depts = [
+{ name: "1. AI CEO", color: 0xffd700 }, { name: "2. 10 Analysts", color: 0x00f0ff },
+{ name: "3. Video Studio", color: 0x9d00ff }, { name: "4. Anti-Cliche", color: 0xff007f },
+{ name: "5. Competitor Spy", color: 0x00bfff }, { name: "6. Omni-Social", color: 0x38bdf8 },
+{ name: "7. Human Reply", color: 0x00ff88 }, { name: "8. App Factory", color: 0xff8c00 },
+{ name: "9. Policy Guard", color: 0xff2a2a }, { name: "10. AI CA Finance", color: 0xfacc15 },
+{ name: "11. AI Legal", color: 0x6366f1 }, { name: "12. Growth Radar", color: 0x14b8a6 },
+{ name: "13. AI HR", color: 0xe879f9 }, { name: "14. Auto-Coder", color: 0x22c55e },
+{ name: "15. Memory Vault", color: 0xc084fc }
+ ];
+let memoryLog = JSON.parse(localStorage.getItem('jarvis_mem') || '["15 Departments Active"]');
+let isMeeting = false, targetRotY = 0, isDragging = false, prevX = 0, camActive = false;
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x050510, 0.024);
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  document.getElementById('canvas-container').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x04040d, 0.022);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-  const pl = new THREE.PointLight(0x00f0ff, 2, 50); pl.position.set(0, 12, 0); scene.add(pl);
-  scene.add(new THREE.GridHelper(40, 40, 0x00f0ff, 0x1a1a40));
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const pl = new THREE.PointLight(0x00f0ff, 2.2, 55); pl.position.set(0, 12, 0); scene.add(pl);
+scene.add(new THREE.GridHelper(42, 42, 0x00f0ff, 0x1a1a45));
 
-  const boardTable = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 3.2, 0.3, 32),
-    new THREE.MeshPhongMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.4 })
-  );
-  boardTable.position.set(0, 0.8, 0); scene.add(boardTable);
+const boardTable = new THREE.Mesh(
+new THREE.CylinderGeometry(3.3, 3.3, 0.3, 32),
+new THREE.MeshPhongMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.45 })
+);
+boardTable.position.set(0, 0.8, 0); scene.add(boardTable);
 
-  const centralBrain = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.6, 2),
-    new THREE.MeshBasicMaterial({ color: 0xffd700, wireframe: true })
-  );
-  centralBrain.position.set(0, 9.5, 0); scene.add(centralBrain);
+const centralBrain = new THREE.Mesh(
+new THREE.IcosahedronGeometry(1.7, 2),
+new THREE.MeshBasicMaterial({ color: 0xffd700, wireframe: true })
+);
+centralBrain.position.set(0, 9.8, 0); scene.add(centralBrain);
 
-  const agents = [];
-  depts.forEach((d, i) => {
-    const a = (i / depts.length) * Math.PI * 2;
-    const dx = Math.cos(a) * 11, dz = Math.sin(a) * 11;
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 1), new THREE.MeshPhongMaterial({ color: d.color }));
-    desk.position.set(dx, 0.35, dz); desk.lookAt(0, 0.35, 0); scene.add(desk);
+function makeLabel(text, hexColor) {
+const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+const ctx = c.getContext('2d');
+ctx.fillStyle = 'rgba(5,10,25,0.8)'; ctx.fillRect(10, 10, 236, 44);
+ctx.strokeStyle = '#' + hexColor.toString(16).padStart(6, '0'); ctx.lineWidth = 3; ctx.strokeRect(10, 10, 236, 44);
+ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+ctx.fillText(text, 128, 39);
+const tex = new THREE.CanvasTexture(c);
+const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+sp.scale.set(2.8, 0.7, 1);
+return sp;
+}
 
-    const scr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    scr.position.set(dx * 0.96, 1.0, dz * 0.96); scr.lookAt(0, 1.0, 0); scene.add(scr);
+const agents = [];
+depts.forEach((d, i) => {
+const a = (i / depts.length) * Math.PI * 2;
+const dx = Math.cos(a) * 11.5, dz = Math.sin(a) * 11.5;
+const desk = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 1), new THREE.MeshPhongMaterial({ color: d.color }));
+desk.position.set(dx, 0.35, dz); desk.lookAt(0, 0.35, 0); scene.add(desk);
 
-    const grp = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 1.1, 16), new THREE.MeshPhongMaterial({ color: d.color }));
-    body.position.y = 0.85;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), new THREE.MeshPhongMaterial({ color: 0xffe0bd }));
-    head.position.y = 1.65;
-    grp.add(body, head);
+const scr = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+scr.position.set(dx * 0.96, 1.0, dz * 0.96); scr.lookAt(0, 1.0, 0); scene.add(scr);
 
-    const homePos = new THREE.Vector3(Math.cos(a) * 12.2, 0, Math.sin(a) * 12.2);
-    const meetPos = new THREE.Vector3(Math.cos(a) * 4.2, 0, Math.sin(a) * 4.2);
-    grp.position.copy(homePos); scene.add(grp);
+const grp = new THREE.Group();
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 1.1, 16), new THREE.MeshPhongMaterial({ color: d.color }));
+body.position.y = 0.85;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), new THREE.MeshPhongMaterial({ color: 0xffe0bd }));
+head.position.y = 1.65;
+const lbl = makeLabel(d.name, d.color);
+lbl.position.y = 2.35;
+grp.add(body, head, lbl);
 
-    const sub = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: d.color, wireframe: true }));
-    sub.position.set(Math.cos(a) * 6.5, 8.5 + (i % 2) * 1.2, Math.sin(a) * 6.5); scene.add(sub);
+const homePos = new THREE.Vector3(Math.cos(a) * 12.7, 0, Math.sin(a) * 12.7);
+const meetPos = new THREE.Vector3(Math.cos(a) * 4.3, 0, Math.sin(a) * 4.3);
+grp.position.copy(homePos); scene.add(grp);
 
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([centralBrain.position, sub.position]),
-      new THREE.LineBasicMaterial({ color: d.color, transparent: true, opacity: 0.5 })
-    );
-    scene.add(line);
-    agents.push({ grp, homePos, meetPos, sub, scr });
-  });
+const sub = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: d.color, wireframe: true }));
+sub.position.set(Math.cos(a) * 6.8, 8.8 + (i % 2) * 1.2, Math.sin(a) * 6.8); scene.add(sub);
 
-  window.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; });
-  window.addEventListener('pointerup', () => isDragging = false);
-  window.addEventListener('pointermove', e => { if (isDragging) { targetRotY += (e.clientX - prevX) * 0.008; prevX = e.clientX; } });
+const line = new THREE.Line(
+new THREE.BufferGeometry().setFromPoints([centralBrain.position, sub.position]),
+new THREE.LineBasicMaterial({ color: d.color, transparent: true, opacity: 0.55 })
+);
+scene.add(line);
+agents.push({ grp, homePos, meetPos, sub, scr });
+});
 
-  function toggleMeeting() {
-    isMeeting = !isMeeting;
-    const btn = document.getElementById('btn-meeting');
-    btn.classList.toggle('active', isMeeting);
-    btn.innerText = isMeeting ? "🔙 Back to Desks" : "🤝 Board Meeting";
-    document.getElementById('sys-status').innerText = isMeeting ? "Boardroom Meeting Live!" : "15 Depts Working";
-  }
+window.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; });
+window.addEventListener('pointerup', () => isDragging = false);
+window.addEventListener('pointermove', e => { if (isDragging) { targetRotY += (e.clientX - prevX) * 0.008; prevX = e.clientX; } });
 
-  async function toggleCamera() {
-    const box = document.getElementById('cam-box');
-    if (camActive) { box.classList.add('hidden'); camActive = false; return; }
-    box.classList.remove('hidden'); camActive = true;
-    const vid = document.getElementById('webcam');
-    const hands = new Hands({ locateFile: f => `https://jsdelivr.net{f}` });
-    hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6 });
-    hands.onResults(res => {
-      if (res.multiHandLandmarks && res.multiHandLandmarks.length > 0) {
-        const lm = res.multiHandLandmarks[0];
-        targetRotY = (lm[8].x - 0.5) * 6;
-        const d = Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y);
-        if (d < 0.04) { document.getElementById('gesture-label').innerText = "👌 Pinch: Meeting!"; if (!isMeeting) toggleMeeting(); }
-        else { document.getElementById('gesture-label').innerText = "🖐️ Rotating Office"; }
-      }
-    });
-    new Camera(vid, { onFrame: async () => await hands.send({ image: vid }), width: 320, height: 240 }).start();
-  }
+function toggleMeeting() {
+isMeeting = !isMeeting;
+const btn = document.getElementById('btn-meeting');
+btn.classList.toggle('active', isMeeting);
+btn.innerText = isMeeting ? "🔙 Back to Desks" : "🤝 Board Meeting";
+document.getElementById('sys-status').innerText = isMeeting ? "Boardroom Meeting Live!" : "15 Depts • Neural Sync";
+}
+async function toggleCamera() {
+const box = document.getElementById('cam-box');
+if (camActive) { box.classList.add('hidden'); camActive = false; return; }
+box.classList.remove('hidden'); camActive = true;
+const vid = document.getElementById('webcam');
+const hands = new Hands({ locateFile: f => "https://jsdelivr.net" + f });
+hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6 });
+hands.onResults(res => {
+if (res.multiHandLandmarks && res.multiHandLandmarks.length > 0) {
+const lm = res.multiHandLandmarks[0];
+targetRotY = (lm[8].x - 0.5) * 6;
+const d = Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y);
+if (d < 0.04) { document.getElementById('gesture-label').innerText = "👌 Pinch: Meeting!"; if (!isMeeting) toggleMeeting(); }
+else { document.getElementById('gesture-label').innerText = "🖐️ Hand Rotating"; }
+}
+});
+new Camera(vid, { onFrame: async () => await hands.send({ image: vid }), width: 320, height: 240 }).start();
+}
 
-  function startVoice() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert("Voice not supported");
-    const rec = new SR(); rec.lang = 'hi-IN';
-    document.getElementById('btn-voice').innerText = "🎙️ Listening...";
-    rec.onresult = e => {
-      const t = e.results[0][0].transcript;
-      document.getElementById('btn-voice').innerText = "🎙️ Voice Order";
-      if (t.toLowerCase().includes("meeting") || t.includes("मीटिंग")) toggleMeeting();
-      else { document.getElementById('panel').classList.remove('hidden'); document.getElementById('cmd-input').value = t; sendCommand(); }
-    };
-    rec.start();
-  }
+function startVoice() {
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) return alert("Voice not supported here");
+const rec = new SR(); rec.lang = 'hi-IN';
+document.getElementById('btn-voice').innerText = "🎙️ Listening...";
+rec.onresult = e => {
+const t = e.results[0][0].transcript;
+document.getElementById('btn-voice').innerText = "🎙️ Voice Order";
+if (t.toLowerCase().includes("meeting") || t.includes("मीटिंग")) toggleMeeting();
+else { document.getElementById('panel').classList.remove('hidden'); document.getElementById('cmd-input').value = t; sendCommand(); }
+};
+rec.start();
+}
 
-  function togglePanel() { document.getElementById('panel').classList.toggle('hidden'); }
-  function saveKeys() {
-    localStorage.setItem('j_gem', document.getElementById('gemini-key').value.trim());
-    localStorage.setItem('j_tok', document.getElementById('gh-token').value.trim());
-    localStorage.setItem('j_rep', document.getElementById('gh-repo').value.trim());
-    addLog("System", "✅ Keys Saved Securely!");
-  }
-  window.onload = () => {
-    document.getElementById('gemini-key').value = localStorage.getItem('j_gem') || '';
-    document.getElementById('gh-token').value = localStorage.getItem('j_tok') || '';
-    document.getElementById('gh-repo').value = localStorage.getItem('j_rep') || 'devanshsinghal1000-creator/jarvis-prime';
-  };
-  function addLog(w, t) {
-    const l = document.getElementById('chat-log');
-    l.innerHTML += `<div class="${w==='You'?'msg-user':w==='System'?'msg-sys':'msg-ai'}"><b>${w}:</b> ${t}</div>`;
-    l.scrollTop = l.scrollHeight;
-  }
-  async function sendCommand() {
-    const inp = document.getElementById('cmd-input'), q = inp.value.trim();
-    if (!q) return; inp.value = ''; addLog("You", q);
-    memoryLog.push("Order: " + q); localStorage.setItem('jarvis_mem', JSON.stringify(memoryLog));
-    const key = localStorage.getItem('j_gem');
-    if (!key) return addLog("System", "⚠️ Paste Gemini API Key above first!");
-    addLog("System", "🧠 Consulting AI CEO & 10 Analysts...");
-    try {
-      const res = await fetch(`https://googleapis.com{key}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: `You are AI CEO of JARVIS PRIME (15-Dept Corp). Memory: ${memoryLog.slice(-5).join(' | ')}. Reply briefly in Hinglish to Chairman Devansh: ${q}` }] }] })
-      });
-      const data = await res.json();
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Saved in Memory Vault!";
-      addLog("AI CEO", reply);
-      memoryLog.push("CEO: " + reply.slice(0, 100)); localStorage.setItem('jarvis_mem', JSON.stringify(memoryLog));
-    } catch (e) { addLog("System", "❌ API Error."); }
-  }
-  async function syncGitHub() {
-    const tok = localStorage.getItem('j_tok'), rep = localStorage.getItem('j_rep');
-    if (!tok || !rep) return addLog("System", "⚠️ Save GitHub Token & Repo first!");
-    addLog("System", "🛠️ Syncing Memory Vault to GitHub...");
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify({ updated: new Date().toISOString(), memory: memoryLog }, null, 2))));
-    try {
-      let sha = "";
-      const c = await fetch(`https://github.com{rep}/contents/memory.json`, { headers: { Authorization: `token ${tok}` } });
-      if (c.ok) { const j = await c.json(); sha = j.sha; }
-      const p = await fetch(`https://github.com{rep}/contents/memory.json`, {
-        method: 'PUT', headers: { Authorization: `token ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: "Jarvis Memory Sync", content, ...(sha && { sha }) })
-      });
-      addLog("System", p.ok ? "✅ Eternal Memory Synced to GitHub!" : "❌ Check Token/Repo.");
-    } catch (e) { addLog("System", "❌ Sync Failed."); }
-  }
+function togglePanel() { document.getElementById('panel').classList.toggle('hidden'); }
+function saveKeys() {
+localStorage.setItem('j_gem', document.getElementById('gemini-key').value.trim());
+localStorage.setItem('j_tok', document.getElementById('gh-token').value.trim());
+localStorage.setItem('j_rep', document.getElementById('gh-repo').value.trim());
+addLog("System", "✅ Keys Saved Securely!");
+}
+window.onload = () => {
+document.getElementById('gemini-key').value = localStorage.getItem('j_gem') || '';
+document.getElementById('gh-token').value = localStorage.getItem('j_tok') || '';
+document.getElementById('gh-repo').value = localStorage.getItem('j_rep') || 'devanshsinghal1000-creator/Jarvis-prime';
+};
+function addLog(w, t) {
+const l = document.getElementById('chat-log');
+l.innerHTML += <div class="${w==='You'?'msg-user':w==='System'?'msg-sys':'msg-ai'}"><b>${w}:&lt;/b&gt; ${t}&lt;/div>;
+l.scrollTop = l.scrollHeight;
+}
+async function sendCommand() {
+const inp = document.getElementById('cmd-input'), q = inp.value.trim();
+if (!q) return; inp.value = ''; addLog("You", q);
+memoryLog.push("Order: " + q); localStorage.setItem('jarvis_mem', JSON.stringify(memoryLog));
+const key = localStorage.getItem('j_gem');
+if (!key) return addLog("System", "⚠️ Paste Gemini API Key above first!");
+addLog("System", "🧠 Consulting AI CEO & 10 Analysts...");
+try {
+const url = "https://googleapis.com" + key;
+const res = await fetch(url, {
+method: 'POST', headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ contents: [{ parts: [{ text: "You are AI CEO of JARVIS PRIME (15-Dept Corp). Memory: " + memoryLog.slice(-5).join(" | ") + ". Reply concisely in Hinglish to Chairman Devansh: " + q }] }] })
+});
+const data = await res.json();
+const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Saved in Memory Vault!";
+addLog("AI CEO", reply);
+memoryLog.push("CEO: " + reply.slice(0, 100)); localStorage.setItem('jarvis_mem', JSON.stringify(memoryLog));
+} catch (e) { addLog("System", "❌ Check Internet or API Key."); }
+}
+async function syncGitHub() {
+const tok = localStorage.getItem('j_tok'), rep = localStorage.getItem('j_rep');
+if (!tok || !rep) return addLog("System", "⚠️ Save GitHub Token & Repo first!");
+addLog("System", "🛠️ Dept 15 syncing Eternal Memory to GitHub...");
+const content = btoa(unescape(encodeURIComponent(JSON.stringify({ updated: new Date().toISOString(), memory: memoryLog }, null, 2))));
+try {
+let sha = "";
+const api = "https://github.com" + rep + "/contents/memory.json";
+const c = await fetch(api, { headers: { Authorization: "token " + tok } });
+if (c.ok) { const j = await c.json(); sha = j.sha; }
+const p = await fetch(api, {
+method: 'PUT', headers: { Authorization: "token " + tok, 'Content-Type': 'application/json' },
+body: JSON.stringify({ message: "Jarvis Eternal Memory Sync", content, ...(sha && { sha }) })
+});
+addLog("System", p.ok ? "✅ Eternal Memory Synced to GitHub!" : "❌ Check Token/Repo.");
+} catch (e) { addLog("System", "❌ Sync Failed."); }
+}
 
-  let curRot = 0;
-  function animate() {
-    requestAnimationFrame(animate);
-    curRot += (targetRotY - curRot) * 0.08;
-    camera.position.set(Math.sin(curRot) * 22, 14, Math.cos(curRot) * 22);
-    camera.lookAt(0, 3, 0);
-    centralBrain.rotation.y += 0.01;
-    agents.forEach((a, i) => {
-      a.grp.position.lerp(isMeeting ? a.meetPos : a.homePos, 0.05);
-      a.grp.lookAt(0, 0, 0);
-      a.sub.rotation.y -= 0.02;
-      a.scr.material.color.setHSL((Date.now() * 0.0005 + i * 0.1) % 1, 0.8, 0.6);
-    });
-    renderer.render(scene, camera);
-  }
-  animate();
+let curRot = 0;
+function animate() {
+requestAnimationFrame(animate);
+curRot += (targetRotY - curRot) * 0.08;
+camera.position.set(Math.sin(curRot) * 23, 14.5, Math.cos(curRot) * 23);
+camera.lookAt(0, 3, 0);
+centralBrain.rotation.y += 0.01;
+agents.forEach((a, i) => {
+a.grp.position.lerp(isMeeting ? a.meetPos : a.homePos, 0.05);
+a.grp.lookAt(0, 0, 0);
+a.sub.rotation.y -= 0.02;
+a.scr.material.color.setHSL((Date.now() * 0.0005 + i * 0.1) % 1, 0.85, 0.6);
+});
+renderer.render(scene, camera);
+}
+animate();
 </script>
 </body>
 </html>
